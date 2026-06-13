@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mentra Review</title>
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mentra">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./style.css?v=1">
+<script>
+/* BIK PWA standard — auto-update + #reset + scan-to-connect. Source: bik/pwa-standard/bik-pwa.js */
+function bikPwa(opts){
+  opts = opts || {};
+  var apiKey = opts.apiKey, tokenKey = opts.tokenKey, hash = location.hash || "";
+  if (hash === "#reset" || hash === "#nuke") {
+    (async function(){ try {
+      var regs = navigator.serviceWorker && navigator.serviceWorker.getRegistrations ? await navigator.serviceWorker.getRegistrations() : [];
+      await Promise.all(regs.map(function(r){ return r.unregister(); }));
+      var keys = self.caches ? await caches.keys() : [];
+      await Promise.all(keys.map(function(k){ return caches.delete(k); }));
+    } catch(e){} location.replace(location.pathname); })();
+    return;
+  }
+  var m = hash.match(/[#&]cfg=([^&]+)/);
+  if (m && apiKey && tokenKey) { try {
+    var cfg = JSON.parse(decodeURIComponent(m[1]));
+    if (cfg.api)   localStorage.setItem(apiKey,   cfg.api.replace(/\/$/, ""));
+    if (cfg.token) localStorage.setItem(tokenKey, cfg.token);
+    history.replaceState(null, "", location.pathname + location.search);
+    setTimeout(function(){ location.reload(); }, 50); return;
+  } catch(e){} }
+  if ("serviceWorker" in navigator) {
+    var hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register("sw.js").then(function(reg){
+      document.addEventListener("visibilitychange", function(){ if (document.visibilityState === "visible") reg.update(); });
+      setInterval(function(){ reg.update(); }, 3600000);
+    }).catch(function(){});
+    var reloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function(){
+      if (reloaded || !hadController) return; reloaded = true; location.reload();
+    });
+  }
+}
+bikPwa({ apiKey: "mt_backend_url", tokenKey: "mt_token" });
+</script>
+</head>
+<body>
+
+<!-- First-run setup: backend URL (required) + token (optional — Mentra core runs dev-open on the tailnet) -->
+<section id="setup" class="setup" hidden>
+  <div class="setup-card">
+    <div class="setup-logo" aria-hidden="true">👓</div>
+    <h1>Connect Mentra</h1>
+    <p class="setup-lead">One-time setup. Enter your Mac's tailnet URL for the Mentra core. Token only if <code>MENTRA_TOKEN</code> is set in <code>~/.config/bmh/.env</code>.</p>
+    <label>
+      <span>Backend URL</span>
+      <input id="setup-url" type="text" autocomplete="off" autocorrect="off" autocapitalize="off"
+             placeholder="https://bryans-macbook-pro-1.tail1ed408.ts.net:8540"
+             value="https://bryans-macbook-pro-1.tail1ed408.ts.net:8540">
+    </label>
+    <label>
+      <span>Auth token <span class="opt">(optional)</span></span>
+      <input id="setup-token" type="password" autocomplete="off" autocorrect="off" autocapitalize="off"
+             placeholder="MENTRA_TOKEN — leave blank if dev-open">
+    </label>
+    <button id="setup-go" class="setup-btn">Connect</button>
+    <p id="setup-error" class="setup-error" hidden></p>
+    <p class="setup-hint">Stored only in this device's localStorage. Tap ⚙ in the footer to re-enter.</p>
+  </div>
+</section>
+
+<main id="app" class="app" hidden>
+  <header class="topbar">
+    <div class="brand"><span class="brand-ico" aria-hidden="true">👓</span> Mentra <span class="brand-sub">Review</span></div>
+    <div class="counts" id="counts"></div>
+  </header>
+
+  <nav class="filters" id="filters">
+    <button class="chip active" data-filter="new">New</button>
+    <button class="chip" data-filter="promoted">Promoted</button>
+    <button class="chip" data-filter="archived">Archived</button>
+    <button class="chip" data-filter="all">All</button>
+  </nav>
+
+  <section id="feed" class="feed" aria-live="polite"></section>
+
+  <p id="empty" class="empty" hidden></p>
+
+  <footer class="foot">
+    <span class="foot-status" id="foot-status"></span>
+    <button id="install-btn" class="foot-btn install" hidden>📲 Install</button>
+    <button id="refresh-btn" class="foot-btn">Refresh</button>
+    <button id="reset-btn" class="foot-btn ghost" title="Re-enter backend URL + token">⚙</button>
+  </footer>
+</main>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="./app.js?v=1" defer></script>
+</body>
+</html>
