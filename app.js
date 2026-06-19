@@ -16,6 +16,7 @@ const KIND = {
   voice:     { ico: "🎙", label: "Voice" },
   dictation: { ico: "📝", label: "Dictation" },
   talk:      { ico: "💬", label: "Talk" },
+  analysis:  { ico: "🧠", label: "Analysis" },
 };
 const ROUTABLE = new Set(["bol", "pod", "dash"]);
 
