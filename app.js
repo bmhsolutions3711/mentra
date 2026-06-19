@@ -9,11 +9,13 @@ const LS_BACKEND = "mt_backend_url";
 const LS_TOKEN = "mt_token";
 
 const KIND = {
-  general: { ico: "👁", label: "Capture" },
-  bol:     { ico: "📄", label: "BOL" },
-  pod:     { ico: "✅", label: "POD" },
-  dash:    { ico: "🛞", label: "Dash" },
-  voice:   { ico: "🎙", label: "Voice" },
+  general:   { ico: "👁", label: "Capture" },
+  bol:       { ico: "📄", label: "BOL" },
+  pod:       { ico: "✅", label: "POD" },
+  dash:      { ico: "🛞", label: "Dash" },
+  voice:     { ico: "🎙", label: "Voice" },
+  dictation: { ico: "📝", label: "Dictation" },
+  talk:      { ico: "💬", label: "Talk" },
 };
 const ROUTABLE = new Set(["bol", "pod", "dash"]);
 
@@ -134,7 +136,7 @@ function makeCard(cap) {
   if (cap.status === "promoted") head.append(el("span", "pill ok", "✓ promoted"));
   else if (cap.status === "routed") head.append(el("span", "pill ok", "✓ filed"));
   else if (cap.status === "archived") head.append(el("span", "pill mute", "archived"));
-  else if (cap.status === "raw") head.append(el("span", "pill warn", "needs vision"));
+  else if (cap.status === "raw" && cap.media_path) head.append(el("span", "pill warn", "needs vision"));
   card.append(head);
 
   // Photo (lazy)
@@ -147,9 +149,10 @@ function makeCard(cap) {
     card.append(wrap);
   }
 
-  // Summary line
+  // Summary — dictations & conversations keep their line breaks so they read like a transcript
   const summary = cap.extracted_text || cap.transcript || "(no text yet)";
-  card.append(el("p", "cap-summary", summary));
+  const asConvo = !cap.media_path && summary.includes("\n");
+  card.append(el("p", asConvo ? "cap-summary cap-convo" : "cap-summary", summary));
 
   if (cap.vision_error) {
     card.append(el("p", "cap-err", "Vision failed: " + cap.vision_error));

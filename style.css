@@ -95,6 +95,7 @@ button { font-family: inherit; cursor: pointer; }
 .cap-photo.noimg { padding: 24px; text-align: center; color: var(--muted); font-size: 13px; }
 
 .cap-summary { margin: 0; font-size: 16px; line-height: 1.45; }
+.cap-convo { white-space: pre-line; }  /* dictations & talk transcripts keep their line breaks */
 .cap-err { color: var(--err); font-size: 13px; margin: 8px 0 0; }
 
 .cap-toggle {
