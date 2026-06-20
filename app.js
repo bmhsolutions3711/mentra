@@ -200,6 +200,7 @@ function makeCard(cap) {
     if (ROUTABLE.has(cap.kind)) actions.append(actionBtn("File →", "act-file", () => doFile(cap)));
     actions.append(actionBtn("Archive", "act-archive ghost", () => doArchive(cap)));
   } else if (b === "promoted") {
+    actions.append(actionBtn("Unpromote", "act-unpromote ghost", () => doUnpromote(cap)));
     actions.append(actionBtn("Archive", "act-archive ghost", () => doArchive(cap)));
   } else if (b === "archived") {
     actions.append(actionBtn("Restore", "act-restore", () => doRestore(cap)));
@@ -284,6 +285,14 @@ async function doPromote(cap) {
     updateLocal(cap.id, "promoted");
     toast(r.already_promoted ? "Already promoted" : "Promoted to Atlas ✓", "ok");
   } catch (e) { toast("Promote failed: " + e.message, "err"); }
+}
+async function doUnpromote(cap) {
+  try {
+    const r = await api("/api/capture/" + cap.id + "/unpromote", { method: "POST" });
+    updateLocal(cap.id, r.status || "processed");
+    const kept = r.pair_action && r.pair_action.indexOf("rejected") === 0;
+    toast("Unpromoted — pulled from Atlas" + (kept ? " (pair kept, rejected)" : ""), "ok");
+  } catch (e) { toast("Unpromote failed: " + e.message, "err"); }
 }
 async function doArchive(cap) {
   try {
