@@ -1,6 +1,6 @@
 /* BIK PWA service worker — canonical auto-updating template (bik/pwa-standard/sw-template.js).
    BUMP the -vN on every shell change → triggers the auto-reload in the inline bootstrap. */
-const CACHE = 'mentra-v2';
+const CACHE = 'mentra-v3';
 const SHELL = [
   '/mentra/',
   '/mentra/index.html',
